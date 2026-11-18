@@ -5,6 +5,7 @@
 import { createMemoryStore } from '@shared/memoryStore.js';
 import { operations, runScheduledJobs, PUBLIC_OPERATIONS } from '@shared/operations.js';
 import { seedDemo } from '@shared/seed.js';
+import { seedTravel } from '@shared/seedTravel.js';
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from '@shared/seedData.js';
 
 const DB_KEY = 'jododeal.demo.db.v1';
@@ -40,6 +41,8 @@ export function demoReady() {
     ready = (async () => {
       const meta = await store.getDoc('meta/seed');
       if (!meta) await seedDemo(store, { now: new Date() });
+      // Demo data saved before travel journeys existed gets the sample trips added once.
+      else if (!(await store.getDoc('meta/travelSeed'))) await seedTravel(store, { now: new Date() });
       await runScheduledJobs(store);
       // Background scheduler — Cloud Scheduler equivalent.
       setInterval(() => runScheduledJobs(store).catch(() => {}), 30000);

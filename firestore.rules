@@ -59,6 +59,8 @@ service cloud.firestore {
     match /refunds/{id} { allow read: if canReadTxn(resource.data); allow write: if false; }
     match /cases/{id} { allow read: if canReadTxn(resource.data); allow write: if false; }
     match /tickets/{id} { allow read: if isOwner(resource.data) || isStaff(); allow write: if false; }
+    // Travel journeys are public to signed-in members; changes go through Cloud Functions.
+    match /trips/{id} { allow read: if signedIn(); allow write: if false; }
     match /notifications/{id} { allow read: if isOwner(resource.data); allow write: if false; }
 
     match /auditLogs/{id} { allow read: if isStaff(); allow write: if false; }

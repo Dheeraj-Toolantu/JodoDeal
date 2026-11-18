@@ -21,6 +21,8 @@ const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 const AccountRoutes = lazy(() => import('./pages/account/AccountRoutes.jsx'));
 const MerchantRoutes = lazy(() => import('./pages/merchant/MerchantRoutes.jsx'));
 const MerchantRegister = lazy(() => import('./pages/merchant/MerchantRegister.jsx'));
+const TravelFeed = lazy(() => import('./pages/travel/TravelFeed.jsx'));
+const TripJourney = lazy(() => import('./pages/travel/TripJourney.jsx'));
 const AdminRoutes = lazy(() => import('./pages/admin/AdminRoutes.jsx'));
 
 function CategoryRedirect() {
@@ -49,6 +51,8 @@ export default function App() {
             <Route path="help" element={<Help />} />
             <Route path="about" element={<About />} />
             <Route path="policies/:slug" element={<Policy />} />
+            <Route path="travel" element={<RequireAuth><TravelFeed /></RequireAuth>} />
+            <Route path="travel/:tripId" element={<RequireAuth><TripJourney /></RequireAuth>} />
             <Route path="account/*" element={<RequireAuth><AccountRoutes /></RequireAuth>} />
             <Route path="merchant/register" element={<RequireAuth><MerchantRegister /></RequireAuth>} />
             <Route path="merchant/*" element={<RequireRole roles={['merchant']} fallback={<Navigate to="/partner" replace />}><MerchantRoutes /></RequireRole>} />

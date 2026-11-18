@@ -2,7 +2,6 @@ import {
   Bell,
   BriefcaseBusiness,
   ChevronDown,
-  Compass,
   FlaskConical,
   Home,
   LogIn,
@@ -11,6 +10,7 @@ import {
   Menu,
   Package,
   Phone,
+  Plane,
   Search,
   ShieldCheck,
   Store,
@@ -227,6 +227,9 @@ function Header() {
             Explore deals
           </NavLink>
           <CategoriesMenu />
+          <NavLink to="/travel" className={nav}>
+            Travel feed
+          </NavLink>
           <NavLink to="/how-it-works" className={nav}>
             How it works
           </NavLink>
@@ -269,23 +272,41 @@ function Header() {
   );
 }
 
-function MobileTabBar() {
+/** App-style bottom navigation, shown on every page and screen size. */
+function BottomNav() {
   const { user } = useAuth();
-  const tab = ({ isActive }) => cx('flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-semibold', isActive ? 'text-brand-600' : 'text-ink-400');
+  const { data: unreadItems } = useQuery('notifications', [['uid', '==', user?.uid || ''], ['read', '==', false]], {}, !!user);
+  const unread = unreadItems.length;
+  const tab = ({ isActive }) =>
+    cx('relative flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-semibold transition', isActive ? 'text-brand-600' : 'text-ink-400 hover:text-ink-700');
+  const auth = (to) => (user ? to : '/login');
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-ink-100 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden" aria-label="Primary">
-      <NavLink to="/" end className={tab}>
-        <Home className="h-5 w-5" /> Home
-      </NavLink>
-      <NavLink to="/deals" className={tab}>
-        <Compass className="h-5 w-5" /> Explore
-      </NavLink>
-      <NavLink to="/account/orders" className={tab}>
-        <Package className="h-5 w-5" /> My deals
-      </NavLink>
-      <NavLink to={user ? '/account' : '/login'} className={tab}>
-        <User className="h-5 w-5" /> {user ? 'Account' : 'Sign in'}
-      </NavLink>
+    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-ink-100 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur" aria-label="Primary">
+      <div className="mx-auto flex max-w-xl">
+        <NavLink to="/" end className={tab}>
+          <Home className="h-5 w-5" /> Home
+        </NavLink>
+        <NavLink to={auth('/travel')} className={tab}>
+          <Plane className="h-5 w-5" /> Travel
+        </NavLink>
+        <NavLink to={auth('/account/notifications')} className={tab} aria-label={`Notifications${unread ? ` (${unread} unread)` : ''}`}>
+          <span className="relative">
+            <Bell className="h-5 w-5" />
+            {unread > 0 && (
+              <span className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-500 px-1 text-[10px] font-bold text-white ring-2 ring-white">
+                {unread > 9 ? '9+' : unread}
+              </span>
+            )}
+          </span>
+          Alerts
+        </NavLink>
+        <NavLink to={auth('/account/orders')} className={tab}>
+          <Package className="h-5 w-5" /> My deals
+        </NavLink>
+        <NavLink to={user ? '/account' : '/login'} end className={tab}>
+          <User className="h-5 w-5" /> {user ? 'Account' : 'Sign in'}
+        </NavLink>
+      </div>
     </nav>
   );
 }
@@ -329,7 +350,7 @@ function Footer() {
   const col = 'space-y-2.5 text-sm text-ink-300';
   const a = 'hover:text-white transition';
   return (
-    <footer className="mt-20 bg-ink-950 pb-24 text-ink-300 md:pb-0">
+    <footer className="mt-20 bg-ink-950 pb-20 text-ink-300">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-5">
         <div className="lg:col-span-2">
           <Logo light />
@@ -403,7 +424,7 @@ export default function Layout() {
         <Outlet />
       </main>
       <Footer />
-      <MobileTabBar />
+      <BottomNav />
       <WelcomeTour />
     </div>
   );

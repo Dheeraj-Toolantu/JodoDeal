@@ -7,6 +7,7 @@ import { CATEGORIES } from './categories.js';
 import { operations } from './operations.js';
 import { randomCode } from './pricing.js';
 import { DEMO_ACCOUNTS, MERCHANTS, buildOffers } from './seedData.js';
+import { seedTravel } from './seedTravel.js';
 import { TERMS_VERSION } from './constants.js';
 
 const FIRST = ['Aarav', 'Diya', 'Kabir', 'Ananya', 'Vihaan', 'Isha', 'Reyansh', 'Meera', 'Arjun', 'Saanvi', 'Rohan', 'Tara', 'Aditya', 'Kiara', 'Ishaan', 'Pooja', 'Nikhil', 'Sneha', 'Yash', 'Riya', 'Karan', 'Neha', 'Siddharth', 'Aditi', 'Varun', 'Kavya', 'Manish', 'Shreya', 'Harsh', 'Zoya', 'Dev', 'Nisha', 'Om', 'Lavanya', 'Tanmay', 'Ira', 'Rahul', 'Gauri', 'Sameer', 'Anjali'];
@@ -214,6 +215,9 @@ export async function seedDemo(store, { now = new Date(), log = () => {} } = {})
     if (o.uid === 'demo-customer') continue;
     await run('addReview', { uid: o.uid }, { orderId: o.id, rating: 4 + (i % 2), comment: comments[i % comments.length] });
   }
+
+  // Travel journeys (live stories + finished feed posts)
+  await seedTravel(store, { now });
 
   await store.runTransaction(async (tx) => tx.set('meta/seed', { id: 'seed', seededAt: now.toISOString(), version: 1 }));
   log('done');

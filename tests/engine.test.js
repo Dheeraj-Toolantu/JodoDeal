@@ -151,3 +151,37 @@ describe('group lifecycle', () => {
     await expect(run('redeemVoucher', 'owner', { code: v.code })).rejects.toThrow(/Duplicate use blocked/);
   });
 });
+
+describe('travel journeys', () => {
+  beforeEach(async () => {
+    store = createMemoryStore();
+    await store.runTransaction(async (tx) => {
+      tx.set('users/t1', { uid: 't1', role: 'customer', displayName: 'Tara Nair', city: 'Pune' });
+      tx.set('users/t2', { uid: 't2', role: 'customer', displayName: 'Dev Shah' });
+    });
+  });
+  const at = (mins) => ({ now: new Date(now.getTime() + mins * 60000) });
+
+  it('runs a live trip and posts it with stops in order when it ends', async () => {
+    const { tripId } = await run('startTrip', 't1', { title: 'Lonavala ride', from: 'Pune', to: 'Lonavala' });
+    await expect(run('startTrip', 't1', { title: 'Second', from: 'A', to: 'B' })).rejects.toThrow(/already have a live trip/);
+    await run('addTripStop', 't1', { tripId, place: 'Talegaon', note: 'Chai', emoji: '☕' }, at(30));
+    await run('addTripStop', 't1', { tripId, place: 'Kamshet' }, at(60));
+    let trip = await store.getDoc(`trips/${tripId}`);
+    expect(trip.status).toBe('LIVE');
+    expect(trip.userName).toBe('Tara Nair');
+
+    await run('endTrip', 't1', { tripId, summary: 'Lovely' }, at(90));
+    trip = await store.getDoc(`trips/${tripId}`);
+    expect(trip.status).toBe('ENDED');
+    expect(trip.stops.map((s) => s.place)).toEqual(['Pune', 'Talegaon', 'Kamshet', 'Lonavala']);
+    expect(trip.stops.map((s) => s.at)).toEqual([...trip.stops.map((s) => s.at)].sort());
+    await expect(run('addTripStop', 't1', { tripId, place: 'X' })).rejects.toThrow(/already ended/);
+  });
+
+  it('only lets the traveller update a trip', async () => {
+    const { tripId } = await run('startTrip', 't1', { title: 'Trip', from: 'Pune', to: 'Goa' });
+    await expect(run('addTripStop', 't2', { tripId, place: 'Panjim' })).rejects.toThrow(/Only the traveller/);
+    await expect(run('endTrip', 't2', { tripId })).rejects.toThrow(/Only the traveller/);
+  });
+});

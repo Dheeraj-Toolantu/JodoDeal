@@ -381,7 +381,7 @@ export default function OfferEditor() {
         </Card>
       )}
 
-      <div className="sticky bottom-16 z-20 flex justify-end gap-2 rounded-2xl bg-white/90 p-3 shadow-lift ring-1 ring-ink-100 backdrop-blur md:bottom-4">
+      <div className="sticky bottom-20 z-20 flex justify-end gap-2 rounded-2xl bg-white/90 p-3 shadow-lift ring-1 ring-ink-100 backdrop-blur">
         <Button variant="secondary" icon={Save} loading={busy} onClick={() => save(false)}>Save draft</Button>
         <Button icon={Send} loading={busy} disabled={merchant?.status !== 'VERIFIED'} onClick={() => save(true)} title={merchant?.status !== 'VERIFIED' ? 'Your business must be verified first' : undefined}>Submit for approval</Button>
       </div>

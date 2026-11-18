@@ -6,6 +6,7 @@ import * as admin from './ops/admin.js';
 import * as customer from './ops/customer.js';
 import * as groups from './ops/groups.js';
 import * as merchant from './ops/merchant.js';
+import * as travel from './ops/travel.js';
 
 export { runScheduledJobs } from './ops/jobs.js';
 export { handlePaymentEvent } from './ops/groups.js';
@@ -33,6 +34,10 @@ export const operations = {
   trackShare: customer.trackShare,
   trackView: customer.trackView,
   markNotificationsRead: customer.markNotificationsRead,
+  // travel journeys
+  startTrip: travel.startTrip,
+  addTripStop: travel.addTripStop,
+  endTrip: travel.endTrip,
   // merchant
   registerMerchant: merchant.registerMerchant,
   updateMerchantProfile: merchant.updateMerchantProfile,

@@ -502,7 +502,7 @@ export default function DealDetail() {
       </div>
 
       {group && offer.status === 'APPROVED' && (
-        <div className="fixed inset-x-0 bottom-[60px] z-30 border-t border-ink-100 bg-white/95 p-3 backdrop-blur md:bottom-0 lg:hidden">
+        <div className="fixed inset-x-0 bottom-[60px] z-30 border-t border-ink-100 bg-white/95 p-3 backdrop-blur lg:hidden">
           <div className="flex items-center gap-3">
             <div className="min-w-0">
               <p className="font-display text-lg font-extrabold leading-none">{formatINR(group.nextJoinPrice)}</p>
